@@ -292,7 +292,6 @@ cursor:pointer;
 
 
 
-
 /* ===================================================== */
 /* 🎮 GAME ENGINE START — FINAL CLEAN (CAVE HUNT) */
 /* ===================================================== */
@@ -403,7 +402,6 @@ border-radius:50%;
 80%{transform:scale(0.95);}
 100%{transform:scale(1);}
 }
-
 /* ===================== */
 /* 🌲 GRID */
 /* ===================== */
@@ -418,546 +416,395 @@ margin:20px auto;
 }
 
 /* ===================================================== */
-/* ❄️ TILE — ICY CAVE BASE */
+/* 🎨 THEME BACKGROUND                                   */
 /* ===================================================== */
 
-.tile{
-  position:relative;
-  height:150px;
-  border-radius:12px;
-  overflow:visible;
+body{
+  background:linear-gradient(160deg,var(--pg1,#e9f6ff),var(--pg2,#d4ecff)) fixed;
+  color:var(--txt,#222);
+  min-height:100vh;
+}
 
-  display:flex;
-  align-items:center;
-  justify-content:center;
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:var(--bgpat);
+  background-size:160px 160px;
+  animation:bgDrift 40s linear infinite;
+}
+@keyframes bgDrift{ to{ background-position:var(--bgmove,240px 160px); } }
 
-  font-size:clamp(40px, 5vw, 90px);
-  cursor:pointer;
-  transition:0.2s;
-
-  /* ❄️ ICE TEXTURE STACK */
-  background:
-    linear-gradient(145deg,#bfe9ff,#8fd3ff),
-    repeating-linear-gradient(
-      135deg,
-      rgba(255,255,255,0.15) 0px,
-      rgba(255,255,255,0.15) 2px,
-      transparent 2px,
-      transparent 6px
-    ),
-    radial-gradient(
-      circle at 30% 30%,
-      rgba(255,255,255,0.4),
-      transparent 60%
-    );
-
-  border:2px solid rgba(255,255,255,0.7);
-
-  /* ❄️ GLASS / ICE DEPTH */
-  box-shadow:
-    inset 0 0 10px rgba(255,255,255,0.6),
-    0 4px 12px rgba(0,120,200,0.3);
+#instructionText{
+  font-size:clamp(1em,1.7vw,1.5em);
+  font-weight:bold;
+  margin:4px auto 12px;
+  padding:8px 18px;
+  max-width:90%;
+  background:rgba(255,255,255,0.85);
+  color:#222;
+  border-radius:16px;
+  display:inline-block;
+  box-shadow:0 3px 8px rgba(0,0,0,0.15);
 }
 
 
 /* ===================================================== */
-/* ⚡ TILE — ELECTRIC PULSE (UNDER SHINE) */
+/* 🎛️ HEADER: dropdowns + GET IT / MISS / PEEK           */
 /* ===================================================== */
 
+#treasureSelector,
+#themeSelector{
+  background-color:#3ecf5b;
+  color:white;
+  height:52px;
+  border:none;
+  border-radius:15px;
+  font-family:inherit;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 5px #2fa04a;
+  appearance:none;
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  transition:0.2s;
+  background-image:
+    linear-gradient(45deg, transparent 50%, white 50%),
+    linear-gradient(135deg, white 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) calc(50% - 2px),
+    calc(100% - 15px) calc(50% - 2px);
+  background-size:5px 5px;
+  background-repeat:no-repeat;
+}
+#themeSelector{ background-color:#ff9800; box-shadow:0 5px #c66900; }
+#treasureSelector:hover,
+#themeSelector:hover{ transform:scale(1.08); }
+#treasureSelector option,
+#themeSelector option,
+#treasureSelector optgroup{ color:#222; background:#fff; }
+
+.button-row{
+  display:flex;
+  flex-wrap:nowrap;
+  justify-content:center;
+  align-items:center;
+  gap:0;
+}
+.button-row > *{ flex:0 1 auto; min-width:0; white-space:nowrap; }
+.button-row button{
+  height:52px;
+  padding:0 clamp(8px,1.5vw,22px);
+  font-size:clamp(0.7em,1.45vw,1.2em);
+  margin:5px clamp(2px,0.4vw,5px);
+}
+#treasureSelector,
+#themeSelector{
+  padding:0 clamp(24px,2.4vw,40px) 0 clamp(8px,1.5vw,22px);
+  font-size:clamp(0.7em,1.45vw,1.2em);
+  margin:5px clamp(2px,0.4vw,5px);
+  text-overflow:ellipsis;
+}
+
+.button-row .get-it-btn,
+.button-row .peek-btn{
+  flex:0 0 auto;
+  width:clamp(44px,4.2vw,58px);
+  padding:0;
+  border-radius:15px;
+  font-size:clamp(0.6em,1.1vw,0.72em);
+  line-height:1.05;
+  font-weight:bold;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+}
+.button-row .get-it-btn.active{ background:#14692a; box-shadow:0 5px #0b3f19; color:#fff; }
+.button-row .get-it-btn.muted{ background:#e3e6e8; box-shadow:0 5px #c3c8cc; color:#9aa1a6; cursor:not-allowed; }
+.button-row .miss-btn.active{ background:#14692a; box-shadow:0 5px #0b3f19; }
+.button-row .peek-btn{ background:#6c5ce7; box-shadow:0 5px #4b3fb0; color:#fff; }
+.button-row .peek-btn .peek-emoji{ font-size:1.9em; line-height:1; }
+
+
+/* ===================================================== */
+/* 🧱 TILE — look comes from the theme (CSS variables)   */
+/* ===================================================== */
+
+#forestGrid{ gap:4px; width:88%; max-width:900px; }
+.team{ cursor:pointer; }
+.team:hover{ filter:brightness(1.05); }
+
+.tile{
+  position:relative;
+  aspect-ratio:1 / 1;
+  border-radius:var(--trad,12px);
+  overflow:visible;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:calc(var(--tw,100px) * 0.74);
+  cursor:pointer;
+  transition:opacity 0.3s, filter 0.3s;
+  filter:saturate(1.15) brightness(1.04);
+  background:
+    var(--tpat, linear-gradient(transparent,transparent)),
+    radial-gradient(circle at 30% 28%, rgba(255,255,255,0.45), transparent 58%),
+    linear-gradient(145deg,var(--t1,#bfe9ff),var(--t2,#8fd3ff));
+  border:3px solid var(--tb,#fff);
+  box-shadow:
+    inset 0 0 10px rgba(255,255,255,0.55),
+    0 4px 12px var(--tg,rgba(0,120,200,0.3));
+}
+
+/* the whole tile moves a little (paused while it is selected / breaking) */
+.tile.tmove{ animation:var(--tmove,tSway) var(--tdur,3s) ease-in-out var(--tdel,0s) infinite; }
+@keyframes tSway  { 0%,100%{rotate:-3deg} 50%{rotate:3deg} }
+@keyframes tBob   { 0%,100%{translate:0 0} 50%{translate:0 -6px} }
+@keyframes tWiggle{ 0%,60%,100%{rotate:0deg} 10%{rotate:-4deg} 22%{rotate:4deg} 34%{rotate:-3deg} 46%{rotate:3deg} }
+@keyframes tFloat { 0%,100%{translate:0 0} 33%{translate:3px -6px} 66%{translate:-3px -3px} }
+@keyframes tDrift { 0%,100%{translate:-5px 0} 50%{translate:5px 0} }
+@keyframes tPulse { 0%,100%{scale:1} 50%{scale:1.05} }
+
+/* soft light sweeping across */
 .tile::before{
   content:"";
   position:absolute;
   inset:0;
   border-radius:inherit;
-
-  background:
-    linear-gradient(
-      120deg,
-      transparent 40%,
-      rgba(0,180,255,0.8),
-      transparent 60%
-    );
-
-  opacity:0.6;
-  mix-blend-mode:screen;
-
+  background:linear-gradient(120deg, transparent 40%, rgba(255,255,255,0.55), transparent 60%);
   transform:translateX(-100%);
-  animation:electricPulse 2.5s linear infinite;
-
+  animation:tileSweep 3.2s linear infinite;
   pointer-events:none;
   z-index:1;
+  overflow:hidden;
 }
-
-@keyframes electricPulse{
-  0%{
-    transform:translateX(-100%);
-    opacity:0;
-  }
-  20%{
-    opacity:1;
-  }
-  50%{
-    opacity:0.8;
-  }
-  100%{
-    transform:translateX(100%);
-    opacity:0;
-  }
+@keyframes tileSweep{
+  0%{transform:translateX(-100%);opacity:0}
+  25%{opacity:1}
+  60%{opacity:0.7}
+  100%{transform:translateX(100%);opacity:0}
 }
-
-/* ===================================================== */
-/* ❄️ TILE — ICE SHINE (TOP LAYER) */
-/* ===================================================== */
 
 .tile::after{
   content:"";
   position:absolute;
   inset:0;
   border-radius:inherit;
-
-  background:
-    linear-gradient(
-      120deg,
-      transparent 30%,
-      rgba(255,255,255,0.4),
-      transparent 70%
-    );
-
+  background:linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.3), transparent 70%);
   opacity:0.25;
   pointer-events:none;
-
   z-index:2;
 }
 
+/* 🌿 emoji sitting on the tile */
+.deco{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+  line-height:1;
+  position:relative;
+  z-index:3;
+  will-change:transform;
+  animation-name:var(--danim,dFloat);
+  animation-duration:3.5s;
+  animation-timing-function:ease-in-out;
+  animation-iteration-count:infinite;
+  pointer-events:none;
+}
+@keyframes dFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(calc(var(--floatY,8px) * -1)) scale(1.05)} }
+@keyframes dBob   { 0%,100%{transform:scale(1)} 50%{transform:scale(1.16)} }
+@keyframes dSway  { 0%,100%{transform:rotate(-9deg)} 50%{transform:rotate(9deg)} }
+@keyframes dDrift { 0%,100%{transform:translateX(calc(var(--floatY,8px) * -1))} 50%{transform:translateX(var(--floatY,8px))} }
+@keyframes dPulse { 0%,100%{transform:scale(0.92);opacity:0.8} 50%{transform:scale(1.1);opacity:1} }
+@keyframes dWiggle{ 0%,100%{transform:rotate(0)} 20%{transform:rotate(-7deg) translateY(-3px)} 40%{transform:rotate(7deg)} 60%{transform:rotate(-4deg) translateY(-3px)} 80%{transform:rotate(4deg)} }
 
-/* ===================== */
-/* 🎯 SELECTED */
-/* ===================== */
+/* ===================================================== */
+/* 🪨 CRACKS (tap 1 and tap 2)                           */
+/* ===================================================== */
 
-.tile.selected.dog{
-border-color:#ff3b3b;
-box-shadow:0 0 18px #ff3b3b;
+.tile .cracks{
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:4;
+  opacity:0;
+  filter:drop-shadow(0 0 1.5px rgba(255,255,255,0.9));
+}
+.tile.crack1 .cracks{
+  opacity:1;
+  background-image:
+    linear-gradient(118deg, transparent 48.6%, var(--tcrack) 49.4%, var(--tcrack) 50.6%, transparent 51.4%),
+    linear-gradient(32deg,  transparent 49%,  var(--tcrack) 49.6%, var(--tcrack) 50.4%, transparent 51%);
+  animation:crackIn 0.15s ease;
+}
+.tile.crack2 .cracks{
+  opacity:1;
+  background-image:
+    linear-gradient(118deg, transparent 48%, var(--tcrack) 49.2%, var(--tcrack) 50.8%, transparent 52%),
+    linear-gradient(32deg,  transparent 48.6%, var(--tcrack) 49.5%, var(--tcrack) 50.5%, transparent 51.4%),
+    linear-gradient(76deg,  transparent 48%,  var(--tcrack) 49.2%, var(--tcrack) 50.8%, transparent 52%),
+    linear-gradient(164deg, transparent 48.6%, var(--tcrack) 49.5%, var(--tcrack) 50.5%, transparent 51.4%),
+    linear-gradient(96deg,  transparent 48%,  var(--tcrack) 49.2%, var(--tcrack) 50.8%, transparent 52%);
+  animation:crackIn 0.15s ease;
+}
+@keyframes crackIn{ from{opacity:0} to{opacity:1} }
+.tile.crack2{ filter:brightness(0.96); }
+
+/* ===================================================== */
+/* 🎯 SELECTED / TAP / BREAK                             */
+/* ===================================================== */
+
+.tile.selected.dog{ border-color:#ff3b3b; box-shadow:0 0 18px #ff3b3b; }
+.tile.selected.tiger{ border-color:#2f80ff; box-shadow:0 0 18px #2f80ff; }
+.tile.selected{ animation:tileBounce 0.6s infinite; z-index:6; }
+@keyframes tileBounce{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+.tile.dig-hit{ animation:digShake 0.22s; }
+@keyframes digShake{
+  0%{transform:translateY(0) scale(1) rotate(0)}
+  25%{transform:translateY(-12px) scale(1.1) rotate(-4deg)}
+  50%{transform:translateY(5px) scale(0.92) rotate(3deg)}
+  75%{transform:translateY(-5px) scale(1.03) rotate(-2deg)}
+  100%{transform:translateY(0) scale(1) rotate(0)}
 }
 
-.tile.selected.tiger{
-border-color:#2f80ff;
-box-shadow:0 0 18px #2f80ff;
+.tile.break-open{ animation:breakOpen 0.3s cubic-bezier(.2,.8,.3,1.3); z-index:7; }
+@keyframes breakOpen{
+  0%{transform:scale(1)}
+  35%{transform:scale(1.35) rotate(7deg)}
+  70%{transform:scale(0.8) rotate(-6deg); opacity:0.5}
+  100%{transform:scale(0.2); opacity:0}
 }
 
-.tile.selected{
-animation:tileBounce 0.6s infinite;
+.board-shake{ animation:boardShake 0.45s ease; }
+@keyframes boardShake{
+  0%,100%{transform:translate(0,0)}
+  15%{transform:translate(-7px,3px)}
+  30%{transform:translate(7px,-3px)}
+  45%{transform:translate(-5px,-2px)}
+  60%{transform:translate(5px,2px)}
+  80%{transform:translate(-2px,1px)}
 }
 
-@keyframes tileBounce{
-0%{transform:scale(1);}
-50%{transform:scale(1.08);}
-100%{transform:scale(1);}
+/* 🔘 the tool button on a selected tile */
+.openBtn{
+  position:absolute;
+  bottom:8px;
+  z-index:5;
+  background:linear-gradient(180deg,var(--b1,#ffe066),var(--b2,#ffcc00));
+  color:#fff;
+  text-shadow:0 1px 0 rgba(0,0,0,0.35);
+  border:none;
+  border-radius:18px;
+  padding:8px 16px;
+  font-size:clamp(26px,3.2vw,36px);
+  cursor:pointer;
+  transform-origin:center bottom;
+  box-shadow:0 6px var(--bd,#cc9900), 0 0 14px var(--b1,#ffe066);
+  animation:bouncyIdle 1s infinite;
+}
+@keyframes bouncyIdle{
+  0%{transform:translateY(0) scale(1)}
+  30%{transform:translateY(-10px) scale(1.08)}
+  50%{transform:translateY(2px) scale(0.95)}
+  70%{transform:translateY(-6px) scale(1.04)}
+  100%{transform:translateY(0) scale(1)}
+}
+.openBtn:active{ animation:pickSwing 0.35s cubic-bezier(.2,.8,.3,1.4); }
+@keyframes pickSwing{
+  0%{transform:rotate(0) scale(1)}
+  30%{transform:rotate(-55deg) scale(0.85)}
+  60%{transform:rotate(25deg) scale(1.1)}
+  80%{transform:rotate(-10deg) scale(0.95)}
+  100%{transform:rotate(0) scale(1)}
 }
 
-/* ===================== */
-/* 🎴 REVEALED */
-/* ===================== */
+/* ===================================================== */
+/* 🎴 REVEALED                                           */
+/* ===================================================== */
 
 .tile.revealed{
-  background:
-    linear-gradient(145deg,#e6f7ff,#cceeff);
-
-  font-size:65px;
-  opacity:0.4;
+  animation:none;
+  font-size:calc(var(--tw,100px) * 0.62);
+  opacity:0.38;
   pointer-events:none;
-  filter:grayscale(60%);
+  filter:grayscale(90%) brightness(0.92);
+  box-shadow:none;
+  border-color:rgba(120,120,120,0.35);
+}
+.tile.revealed::before,
+.tile.revealed::after{ display:none; }
+
+.tile.pop-reveal{ animation:revealPop 0.8s cubic-bezier(.2,.9,.3,1.4); }
+@keyframes revealPop{
+  0%{transform:scale(0.2) rotate(-25deg)}
+  45%{transform:scale(1.5) rotate(8deg)}
+  70%{transform:scale(0.92) rotate(-3deg)}
+  100%{transform:scale(1) rotate(0)}
 }
 
-
-/* ===================== */
-/* 💎 DIAMOND GLOW */
-/* ===================== */
-
-.tile.revealed:has(:not(.deco)){
-box-shadow:0 0 18px gold;
-}
-
-/* ===================== */
-/* 💥 EXPLOSION EFFECT */
-/* ===================== */
-
-.tile.explode{
-animation:explodePop 0.35s ease;
-background:#ff6b3d !important;
-}
-
-@keyframes explodePop{
-0%{transform:scale(1);}
-50%{transform:scale(1.3);}
-100%{transform:scale(1);}
-}
-
-/* ===================== */
-/* 🔥 FIRE PRE-PULSE */
-/* ===================== */
-
-.tile.fire{
-animation:firePulse 1s infinite;
-}
-
-@keyframes firePulse{
-0%{box-shadow:0 0 0px orange;}
-50%{box-shadow:0 0 20px orange;}
-100%{box-shadow:0 0 0px orange;}
-}
-
-
-/* ========================================== */
-/* ⚡ CHAOS TILE HIGHLIGHT (FIRE MODE) */
-/* ========================================== */
-
-.tile.chaos-highlight{
-  animation:chaosPulse 0.5s infinite;
-
-  box-shadow:
-    0 0 25px #00cfff,
-    0 0 60px #00e5ff,
-    0 0 90px rgba(0,200,255,0.8);
-
-  border-color:#00e5ff;
-}
-
-@keyframes chaosPulse{
-  0%{
-    transform:scale(1);
-    filter:brightness(1);
-  }
-  50%{
-    transform:scale(1.18);
-    filter:brightness(1.6);
-  }
-  100%{
-    transform:scale(1);
-    filter:brightness(1);
-  }
-}
-
-.tile.chaos-final{
-  animation:chaosImpact 0.4s ease;
-}
-
-@keyframes chaosImpact{
-  0%{transform:scale(1);}
-  30%{transform:scale(1.4) rotate(8deg);}
-  60%{transform:scale(0.9) rotate(-5deg);}
-  100%{transform:scale(1);}
-}
 /* ===================================================== */
-/* ✨ SAFE TILE HIGHLIGHT (GIFT MODE) */
+/* ✨ EFFECTS LAYER                                      */
+/* ===================================================== */
+
+#fxLayer{ position:fixed; inset:0; pointer-events:none; z-index:10000; overflow:hidden; }
+.fx{ position:absolute; transform:translate(-50%,-50%); line-height:1; pointer-events:none; will-change:transform,opacity; }
+.fx.bit{ font-size:30px; }
+.fx.shard{ border-radius:3px; box-shadow:0 0 0 1.5px rgba(255,255,255,0.8); }
+.fx.flash{
+  width:150px; height:150px; border-radius:50%;
+  background:radial-gradient(circle, #fff 0%, rgba(255,255,255,0.9) 25%, rgba(255,230,120,0.5) 55%, transparent 72%);
+}
+.fx.ring{ border-radius:50%; border:7px solid #fff; box-shadow:0 0 18px #fff, inset 0 0 12px rgba(255,255,255,0.8); }
+.fx.ring2{ border-color:var(--b1,#ffd84d); box-shadow:0 0 18px var(--b1,#ffd84d); }
+
+/* ===================================================== */
+/* 🎁 GIFT MODE / ⚡ FIRE CHAOS                          */
 /* ===================================================== */
 
 .tile.safe-highlight{
-  animation:safePulse 0.9s infinite;
-  box-shadow:0 0 20px gold, 0 0 45px yellow;
-  z-index:2;
-}
-
-@keyframes safePulse{
-  0%{
-    transform:scale(1);
-    box-shadow:0 0 10px gold;
-  }
-  50%{
-    transform:scale(1.12);
-    box-shadow:0 0 30px gold, 0 0 60px yellow;
-  }
-  100%{
-    transform:scale(1);
-    box-shadow:0 0 10px gold;
-  }
-}
-
-/* ===================== */
-/* ⛏️ DIG HIT EFFECT */
-/* ===================== */
-
-.tile.dig-hit{
-  animation:digShake 0.15s;
-}
-
-@keyframes digShake{
-  0%{transform:translateY(0);}
-  50%{transform:translateY(-6px);}
-  100%{transform:translateY(0);}
-}
-
-/* ===================== */
-/* 🪨 CRACK STAGES */
-/* ===================== */
-
-.tile.crack1{
-  box-shadow: inset 0 0 0 4px rgba(0,0,0,0.2);
-}
-
-.tile.crack2{
-  box-shadow:
-    inset 0 0 0 7px rgba(0,0,0,0.45),
-    inset 0 0 18px rgba(0,0,0,0.4);
-}
-
-/* ===================== */
-/* 💥 BREAK OPEN */
-/* ===================== */
-
-.tile.break-open{
-  animation:breakOpen 0.35s ease;
-}
-
-@keyframes breakOpen{
-  0%{transform:scale(1);}
-  50%{transform:scale(1.2) rotate(3deg);}
-  100%{transform:scale(1);}
-}
-
-
-/* ===================== */
-/* 🌿 DECO */
-/* ===================== */
-
-.deco{
-display:flex;
-align-items:center;
-justify-content:center;
-width:100%;
-height:100%;
-will-change: transform;
-z-index:3;
-}
-
-/* 🌿 FLOAT */
-.deco.float{
-  animation:float 3.5s ease-in-out infinite;
-}
-
-@keyframes float{
-  0%   { transform:translateY(0px) scale(1); }
-  50%  { transform:translateY(calc(var(--floatY, 8px) * -1)) scale(1.05); }
-  100% { transform:translateY(0px) scale(1); }
-}
-
-/* ========================================== */
-/* 🔘 PICK BUTTON — FINAL EXAGGERATED VERSION */
-/* ========================================== */
-
-.openBtn{
-  position:absolute;
-  bottom:10px;
-
-  background:linear-gradient(180deg,#ffe066,#ffcc00);
-  color:black;
-
-  border:none;
-  border-radius:18px;
-
-  padding:10px 16px;
-  font-size:36px;
-  font-weight:bold;
-
-  cursor:pointer;
-  z-index: 4; 
-  transform-origin:center bottom;
-
-  box-shadow:
-    0 6px #cc9900,
-    0 0 12px rgba(255,220,0,0.9);
-
-  animation:
-    bouncyIdle 1s infinite,
-    buttonGlow 1.2s infinite alternate;
-}
-
-/* ========================================== */
-/* Z-INDEX SUMMARY */
-/* ========================================== */
-
-.deco{ z-index:3; position:relative; }
-
-.openBtn{ z-index:4; position:absolute; }
-
-.tile::before{ z-index:1; }
-.tile::after{ z-index:2; }
-
-
-/* ========================================== */
-/* 🎯 SUPER BOUNCY IDLE (JUICY) */
-/* ========================================== */
-
-@keyframes bouncyIdle{
-  0%{transform:translateY(0) scale(1);}
-  30%{transform:translateY(-10px) scale(1.08);}
-  50%{transform:translateY(2px) scale(0.95);}
-  70%{transform:translateY(-6px) scale(1.04);}
-  100%{transform:translateY(0) scale(1);}
-}
-
-/* ========================================== */
-/* ✨ STRONGER YELLOW GLOW */
-/* ========================================== */
-
-@keyframes buttonGlow{
-  0%{
-    box-shadow:
-      0 6px #cc9900,
-      0 0 10px rgba(255,220,0,0.7);
-  }
-  100%{
-    box-shadow:
-      0 6px #cc9900,
-      0 0 28px rgba(255,235,0,1);
-  }
-}
-
-/* ========================================== */
-/* ⛏️ EXAGGERATED PICK SWING */
-/* ========================================== */
-
-.openBtn:active{
-  animation:pickSwing 0.35s cubic-bezier(.2,.8,.3,1.4);
-}
-
-@keyframes pickSwing{
-  0%{
-    transform:rotate(0deg) scale(1);
-  }
-  30%{
-    transform:rotate(-55deg) scale(0.85);
-  }
-  60%{
-    transform:rotate(25deg) scale(1.1);
-  }
-  80%{
-    transform:rotate(-10deg) scale(0.95);
-  }
-  100%{
-    transform:rotate(0deg) scale(1);
-  }
-}
-
-/* ========================================== */
-/* ⛏️ DIG HIT (STRONG IMPACT) */
-/* ========================================== */
-
-.tile.dig-hit{
-  animation:digShake 0.22s;
-}
-
-@keyframes digShake{
-  0%{transform:translateY(0) scale(1);}
-  25%{transform:translateY(-14px) scale(1.08);}
-  50%{transform:translateY(6px) scale(0.92);}
-  75%{transform:translateY(-6px) scale(1.02);}
-  100%{transform:translateY(0) scale(1);}
-}
-
-
-/* ========================================== */
-/* 🪨 CRACK STAGES — CLEAN SHARP VERSION */
-/* ========================================== */
-
-.tile.crack1{
-  background-image:
-    linear-gradient(120deg, transparent 48%, rgba(255,255,255,0.9) 50%, transparent 52%),
-    linear-gradient(30deg, transparent 49%, rgba(255,255,255,0.8) 50%, transparent 51%);
-  animation: crackFade 0.15s ease;
-}
-
-.tile.crack2{
-  background-image:
-    radial-gradient(circle at 52% 48%, rgba(255,255,255,0.25), transparent 60%),
-
-    /* 5 clean cracks */
-    linear-gradient(120deg, transparent 47%, rgba(255,255,255,1) 50%, transparent 53%),
-    linear-gradient(30deg, transparent 48%, rgba(255,255,255,0.9) 50%, transparent 52%),
-    linear-gradient(75deg, transparent 47%, rgba(255,255,255,0.85) 50%, transparent 53%),
-    linear-gradient(165deg, transparent 48%, rgba(255,255,255,0.8) 50%, transparent 52%),
-    linear-gradient(95deg, transparent 47%, rgba(255,255,255,0.9) 50%, transparent 53%);
-
-  animation: crackFade 0.15s ease;
-}
-
-@keyframes crackFade{
-  from{opacity:0;}
-  to{opacity:1;}
-}
-
-/* ========================================== */
-/* 💥 BREAK OPEN (HEAVIER IMPACT) */
-/* ========================================== */
-
-.tile.break-open{
-  animation:breakOpen 0.45s cubic-bezier(.2,.8,.3,1.3);
-}
-
-@keyframes breakOpen{
-  0%{transform:scale(1);}
-  25%{transform:scale(1.4) rotate(8deg);}
-  50%{transform:scale(0.85) rotate(-6deg);}
-  75%{transform:scale(1.15) rotate(3deg);}
-  100%{transform:scale(1);}
-}
-
-
-
-
-
-
-/* ========================================== */
-/* 🎁 SAFE TILE HIGHLIGHT (GIFT MODE) */
-/* ========================================== */
-
-/* ========================================== */
-/* 🎁 SAFE TILE HIGHLIGHT — POWER VERSION */
-/* ========================================== */
-
-.safe-highlight{
   animation:safePulse 0.7s cubic-bezier(.2,.8,.3,1.4) infinite;
-
-  box-shadow:
-    0 0 18px rgba(255,230,0,0.9),
-    0 0 35px rgba(255,240,0,0.8);
-
-  border-radius:12px;
+  box-shadow:0 0 18px rgba(255,230,0,0.9), 0 0 35px rgba(255,240,0,0.8);
+  z-index:5;
 }
-
-/* ========================================== */
-/* 💥 STRONG PULSE */
-/* ========================================== */
-
 @keyframes safePulse{
-
-  0%{
-    transform:scale(1);
-    box-shadow:
-      0 0 10px rgba(255,220,0,0.5);
-  }
-
-  40%{
-    transform:scale(1.22);   /* 🔥 BIGGER EXPAND */
-    box-shadow:
-      0 0 25px rgba(255,235,0,1),
-      0 0 55px rgba(255,255,0,0.9),
-      0 0 80px rgba(255,255,150,0.6);
-  }
-
-  60%{
-    transform:scale(1.12);   /* 👈 bounce back */
-  }
-
-  100%{
-    transform:scale(1);
-    box-shadow:
-      0 0 12px rgba(255,220,0,0.6);
-  }
+  0%{transform:scale(1)}
+  40%{transform:scale(1.2); box-shadow:0 0 25px rgba(255,235,0,1), 0 0 55px rgba(255,255,0,0.9)}
+  60%{transform:scale(1.1)}
+  100%{transform:scale(1)}
 }
 
-/* ========================================== */
-/* 🔘 PICK BUTTON END */
-/* ========================================== */
+.tile.chaos-highlight{
+  animation:chaosPulse 0.5s infinite;
+  box-shadow:0 0 25px #ffd84d, 0 0 60px #fff176, 0 0 90px rgba(255,200,0,0.8);
+  border-color:#fff;
+  z-index:5;
+}
+@keyframes chaosPulse{
+  0%,100%{transform:scale(1); filter:brightness(1)}
+  50%{transform:scale(1.18); filter:brightness(1.5)}
+}
+.tile.chaos-final{ animation:chaosImpact 0.4s ease; z-index:6; }
+@keyframes chaosImpact{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.4) rotate(8deg)}
+  60%{transform:scale(0.9) rotate(-5deg)}
+  100%{transform:scale(1)}
+}
+
+
+/* ===================================================== */
+/* 🧮 SCOREBOARD — fits next to the phonics panel        */
+/* ===================================================== */
+
+.scoreboard{ gap:clamp(12px,2vw,40px); flex-wrap:nowrap; }
+.team{ border-width:5px; padding:clamp(5px,0.8vw,15px) clamp(8px,1.1vw,25px); gap:clamp(4px,0.8vw,12px); }
+.team-emoji{ font-size:clamp(30px,3.3vw,58px); }
+.goal{ gap:clamp(2px,0.6vw,12px); margin-left:clamp(0px,0.6vw,10px); }
+.apple{ font-size:clamp(24px,2.6vw,58px); }
 
 /* ===================== */
 /* 🪟 RESULT POPUP */
@@ -1074,19 +921,6 @@ animation:burstMove ease-out forwards;
 }
 
 /* ===================================================== */
-/* 🎮 GAME ENGINE END */
-/* ===================================================== */
-
-
-
-
-
-
-
-
-
-
-/* ===================================================== */
 /* 📱 RESPONSIVE */
 /* ===================================================== */
 
@@ -1107,4 +941,7 @@ width:100px;
 font-size:3rem;
 }
 
+}
+@media (max-width:1000px){
+  .button-row{ flex-wrap:wrap; }
 }
